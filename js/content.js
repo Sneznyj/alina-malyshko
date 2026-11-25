@@ -15,7 +15,7 @@ globalThis.SITE = {
   contacts: {
     telegram: 'alika_malyshko', // личный Telegram Алики (ник без @) — для записи и вопросов
     telegramChannel: '', // Telegram-канал, ник без @, например: alina_astro_channel
-    telegramBot: '',   // бот с гороскопами и Луной дня, ник без @, например: alina_malyshko_bot
+    telegramBot: '',   // бот с гороскопами и Луной дня, ник без @, например: alikastro_bot
     whatsapp: '',      // номер с кодом страны, только цифры: 79991234567
     instagram: 'alika_astro', // ник без @
     tiktok: 'alika_astro',    // ник без @
