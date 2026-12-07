@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Курс</title>
+<style>
+  html { background: #fbf6ee; color: #2b2140; }
+  a { color: #3f2775; }
+  @media (prefers-color-scheme: dark) { html { background: #120d20; color: #f5f0ff; } a { color: #e6c27a; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 17px/1.55 Georgia, 'Times New Roman', serif; }
+  main { max-width: 26em; padding: 32px 24px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <p id="msg">Открываю курс…</p>
+  <p id="home" hidden><a href="./">На главную</a></p>
+  <noscript><p>Чтобы открыть курс, включите JavaScript в браузере.</p></noscript>
+</main>
+<script>
+/* Закрытая страница: курс лежит на сайте шифровкой assets/kurs/<id>.bin, ключ приходит в личной ссылке (?k=…).
+   Шифрует node _dev/kurs_lock.js. */
+(function () {
+  var msg = document.getElementById('msg'), home = document.getElementById('home');
+  function say(t) { msg.textContent = t; home.hidden = false; }
+  var q = new URLSearchParams(location.search);
+  var id = (q.get('c') || 'prognostika').replace(/[^a-z0-9-]/g, '');
+  var key = q.get('k') || '';
+  if (!/^[A-Za-z0-9_-]{43}$/.test(key)) return say('Эта страница открывается по личной ссылке. Если ссылка у вас есть, откройте её ещё раз целиком.');
+  if (!window.crypto || !crypto.subtle || !window.fetch) return say('В этом браузере страница не откроется. Попробуйте Safari или Chrome.');
+  function bytes(s) {
+    s = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+    var a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  fetch('assets/kurs/' + id + '.bin', { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('load');
+    return r.arrayBuffer();
+  }).then(function (buf) {
+    var b = new Uint8Array(buf);
+    return crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']).then(function (k) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, k, b.subarray(12));
+    }).catch(function () { throw new Error('key'); });
+  }).then(function (plain) {
+    var html = new TextDecoder('utf-8').decode(plain);
+    document.open(); document.write(html); document.close();
+  }).catch(function (e) {
+    say(e && e.message === 'key'
+      ? 'Ссылка не подошла. Проверьте, что она скопирована целиком, и откройте её ещё раз.'
+      : 'Не получилось загрузить курс. Проверьте интернет и обновите страницу.');
+  });
+})();
+</script>
+</body>
+</html>
